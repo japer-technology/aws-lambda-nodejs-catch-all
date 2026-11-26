@@ -1,0 +1,22 @@
+{
+  "eventSource": "aws:mq",
+  "eventSourceArn": "arn:aws:mq:us-east-1:123456789012:broker:example:b-9bcfa592-423a-4942-879d-eb284b418fc8",
+  "messages": [
+    {
+      "messageID": "ID:b-9bcfa592-423a-4942-879d-eb284b418fc8-1.mq.us-east-1.amazonaws.com-37557-1234520418293-4:1:1:1:1",
+      "messageType": "jms/text-message",
+      "deliveryMode": 1,
+      "timestamp": 1700000000000,
+      "redelivered": false,
+      "destination": {
+        "physicalName": "testQueue"
+      },
+      "data": "QUJDOkFBQUE=",
+      "brokerInTime": 1700000000000,
+      "brokerOutTime": 1700000000001,
+      "properties": {
+        "index": "1"
+      }
+    }
+  ]
+}

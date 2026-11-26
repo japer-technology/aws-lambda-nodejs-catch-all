@@ -1,5 +1,21 @@
 {
-  "bot": { "name": "TestBot" },
-  "userId": "u1",
-  "inputTranscript": "hi"
+  "messageVersion": "1.0",
+  "invocationSource": "FulfillmentCodeHook",
+  "userId": "user-1",
+  "sessionAttributes": {},
+  "requestAttributes": null,
+  "bot": {
+    "name": "OrderFlowers",
+    "alias": "$LATEST",
+    "version": "$LATEST"
+  },
+  "outputDialogMode": "Text",
+  "currentIntent": {
+    "name": "OrderFlowers",
+    "slots": {
+      "FlowerType": "roses"
+    },
+    "confirmationStatus": "None"
+  },
+  "inputTranscript": "I would like roses"
 }

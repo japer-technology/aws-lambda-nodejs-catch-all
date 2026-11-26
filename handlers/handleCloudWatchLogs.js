@@ -14,8 +14,7 @@ import zlib from 'zlib';
  * See https://docs.aws.amazon.com/lambda/latest/dg/with-cloudwatch-logs.html#with-cloudwatch-logs-event
  */
 export default async function handleCloudWatchLogs(event, context) {
-  const invocation = collectInvocation(event, context, 'cloudWatchLogs');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'cloudWatchLogs'));
   logDebug('handleCloudWatchLogs', { requestId: context.awsRequestId });
   try {
     // Decode the base64 gzipped log payload

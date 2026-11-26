@@ -30,7 +30,7 @@ their JavaScript modules. Run `npm run typecheck` to validate them.
 Zip the contents of the repository and upload them using the AWS CLI:
 
 ```bash
-zip -r function.zip index.mjs dispatcher.js dispatch-config.js logger.js collectInvocation.js handlers/
+zip -r function.zip index.mjs dispatcher.js dispatch-config.js eventShapes.js logger.js collectInvocation.js handlers/
 aws lambda create-function \
   --function-name universal-handler \
   --runtime nodejs24.x \
@@ -42,7 +42,7 @@ aws lambda create-function \
 To update an existing function:
 
 ```bash
-zip -r function.zip index.mjs dispatcher.js dispatch-config.js logger.js collectInvocation.js handlers/
+zip -r function.zip index.mjs dispatcher.js dispatch-config.js eventShapes.js logger.js collectInvocation.js handlers/
 aws lambda update-function-code \
   --function-name universal-handler \
   --zip-file fileb://function.zip
@@ -53,14 +53,18 @@ aws lambda update-function-code \
 The handler recognizes and dispatches events from:
 
 - Alexa Skills Kit
-- Amazon Lex bots
-- AWS AppSync (GraphQL resolvers)
+- Amazon Lex bots (V1 and V2)
+- AWS AppSync (GraphQL resolvers, including batch invokes)
 - IoT Rules
 - Kinesis Firehose data transformation
 - AWS Config rules
 - Step Functions tasks
+- Amazon S3 Batch Operations
+- AWS Secrets Manager rotation
+- AWS CodePipeline invoke actions
+- Amazon S3 Object Lambda
 - WebSocket APIs
-- API Gateway authorizers (v1 and v2)
+- API Gateway authorizers (REST TOKEN/REQUEST and HTTP API)
 - API Gateway HTTP APIs (v1 and v2)
 - Application Load Balancers
 - Lambda@Edge
@@ -73,29 +77,37 @@ The handler recognizes and dispatches events from:
 - Amazon DocumentDB change streams
 - EventBridge / CloudWatch Events
 - Scheduled events
-- Fallback for other events
+- Amazon EventBridge Pipes (array batches)
+- Fallback for other events, including non-object payloads
 
 ## Custom Dispatch Configuration
 
 Handlers and event checks are listed in `dispatch-config.js`. Each entry
-contains a `check` function that inspects the incoming event and a `handler`
-module path. The dispatcher loads this file during initialization.
+contains a `check` function that inspects the incoming event and the imported
+`handler` function. `dispatcher.js` validates the table during initialization.
+Checks only run for object or array events; anything else goes to the fallback.
 
 To add your own event type:
 
 1. Create a new module under `handlers/` exporting a default async function.
-2. Add an object to `dispatch-config.js` with your detection logic and handler
-   path.
+2. Import it in `dispatch-config.js` and add an entry with your detection logic.
 
 Example:
 
 ```js
 // dispatch-config.js
+import handleMyEvent from './handlers/handleMyEvent.js';
+
 export default [
   // existing entries...
-  { check: e => e.myField === 'custom', handler: './handlers/handleMyEvent.js' },
+  { check: e => e.myField === 'custom', handler: handleMyEvent },
 ];
 ```
+
+HTTP-style shape checks live in `eventShapes.js` and are shared with
+`index.mjs`, which returns a 500 response instead of rethrowing when a
+handler fails for API Gateway (REST, HTTP or WebSocket), ALB or function URL
+events.
 
 ### Example Event Payloads
 
@@ -162,12 +174,14 @@ Dispatch is first-match-wins, so keep specialized checks before broader checks.
 
 ### Adding a new handler
 
-1. Create a new file in `handlers/` exporting a default async function.
-2. Import the file in `dispatcher.js` and add it to `handlerMap`.
-3. Add a `check` entry in `dispatch-config.js` that returns `true` for your
-   event type and references the handler path.
-4. Add unit tests in `tests/` verifying the dispatch and response. Use existing
-   cases in `tests/handlers.test.js` as a guide.
+1. Create a new file in `handlers/` exporting a default async function, plus
+   a matching `.d.ts` declaration.
+2. Import the handler in `dispatch-config.js` and add a `check` entry that
+   returns `true` for your event type.
+3. Add a sample payload under `examples/`, using the event shape from the AWS
+   documentation, and register it in `tests/examples.test.js`.
+4. Add unit tests in `tests/` verifying the response. Use existing cases in
+   `tests/handlers.test.js` as a guide.
 5. Run `npm test` to ensure all tests pass.
 
 ## Testing
@@ -219,8 +233,17 @@ execution, but payloads can contain credentials, personal data, or message
 contents. Enable complete capture only where log access and retention are
 appropriately controlled.
 
-When invocation data is collected, functions on the `context` object are invoked. If a context function throws an error, its message is captured and included in the logged context instead of halting execution.
+Invocation data is only built when `DEBUG` is set. It contains the data
+properties of the `context` object plus `remainingTimeInMillis`; no other
+context function is called, because the Lambda runtime's `succeed`, `fail` and
+`done` callbacks would end the invocation early.
 
-The included API Gateway authorizer handlers intentionally deny every request.
-Replace them with application-specific authentication and authorization logic
-before using them.
+The included API Gateway authorizer handlers intentionally deny every request,
+and the Secrets Manager rotation handler intentionally fails every step.
+Replace them with application-specific logic before using them.
+
+The CodePipeline and S3 Object Lambda handlers load `@aws-sdk/client-codepipeline`
+and `@aws-sdk/client-s3` lazily from the Lambda Node.js runtime, which bundles
+the AWS SDK v3; they are only development dependencies of this package. Their
+execution role needs `codepipeline:PutJobSuccessResult`/`PutJobFailureResult`
+and `s3-object-lambda:WriteGetObjectResponse` respectively.

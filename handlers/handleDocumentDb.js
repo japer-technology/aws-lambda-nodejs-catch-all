@@ -7,8 +7,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/lambda/latest/dg/with-documentdb.html
  */
 export default async function handleDocumentDb(event, context) {
-  const invocation = collectInvocation(event, context, 'documentDb');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'documentDb'));
   const processed = Array.isArray(event.events) ? event.events.length : 0;
   logDebug('handleDocumentDb', { processed, requestId: context.awsRequestId });
   return { processed };

@@ -1,10 +1,10 @@
 /**
- * Build a structured representation of the invocation data.
+ * Build a structured representation of the invocation data for debugging.
  *
- * The raw `context` object exposes functions, so we copy its enumerable
- * properties while invoking any functions to capture their returned values.
- * If a function throws, its error message is stored instead of aborting.
- * This keeps test snapshots stable and avoids leaking functions.
+ * Only data properties of `context` are copied, plus the value returned by
+ * `getRemainingTimeInMillis()`. No other context function is ever called: the
+ * Lambda runtime exposes completion callbacks (`succeed`, `fail`, `done`) on
+ * the context, and invoking them would end the invocation prematurely.
  *
  * @param {object} event - Event payload provided to the Lambda.
  * @param {object} context - Lambda context object.
@@ -14,29 +14,14 @@
 export default function collectInvocation(event, context, handlerType) {
   const ctx = {};
   if (context) {
-    const handle = (key, value) => {
-      if (typeof value === 'function') {
-        try {
-          ctx[key] = value.call(context);
-        } catch (err) {
-          ctx[key] = err && err.message ? err.message : String(err);
-        }
-      } else {
-        ctx[key] = value;
-      }
-    };
-
     for (const [key, value] of Object.entries(context)) {
-      handle(key, value);
+      if (typeof value !== 'function') ctx[key] = value;
     }
-
-    const proto = Object.getPrototypeOf(context);
-    if (proto && proto !== Object.prototype) {
-      for (const key of Reflect.ownKeys(proto)) {
-        if (key === 'constructor' || Object.prototype.hasOwnProperty.call(ctx, key)) {
-          continue;
-        }
-        handle(key, context[key]);
+    if (typeof context.getRemainingTimeInMillis === 'function') {
+      try {
+        ctx.remainingTimeInMillis = context.getRemainingTimeInMillis();
+      } catch (err) {
+        ctx.remainingTimeInMillis = err?.message ?? String(err);
       }
     }
   }

@@ -7,38 +7,34 @@
  */
 import { logDebug } from './logger.js';
 import { dispatchTablePromise } from './dispatcher.js';
+import { isHttpOrWebSocketEvent } from './eventShapes.js';
 import handleDefault from './handlers/handleDefault.js';
-
-// Dispatch configuration is loaded on module import. The promise resolves to an
-// array of { check, handler } objects used during event dispatch.
 
 /**
  * Main Lambda entry point used by AWS.
  *
  * Iterates over the dispatch table and invokes the first handler whose
- * `check` function matches the incoming event.  If no handler matches,
- * a fallback handler is executed.  HTTP or WebSocket events receive
- * a 500 response if an error is thrown.
+ * `check` function matches the incoming event.  Non-object events, and
+ * events no rule matches, go to the fallback handler.  HTTP-style events
+ * (API Gateway REST/HTTP/WebSocket, ALB, function URLs) receive a 500
+ * response if an error is thrown; other errors are rethrown so Lambda can
+ * apply its retry and failure-destination behaviour.
  */
 export async function handler(event, context) {
-  logDebug('dispatcher', { requestId: context.awsRequestId });
+  logDebug('dispatcher', { requestId: context?.awsRequestId });
   try {
-    const dispatchTable = await dispatchTablePromise;
-    for (const { check, handler: h } of dispatchTable) {
-      if (check(event)) {
-        return await h(event, context);
+    if (typeof event === 'object' && event !== null) {
+      const dispatchTable = await dispatchTablePromise;
+      for (const { check, handler: h } of dispatchTable) {
+        if (check(event)) {
+          return await h(event, context);
+        }
       }
     }
     return await handleDefault(event, context);
   } catch (err) {
     console.error('Error processing event', err);
-    const isObjectEvent = typeof event === 'object' && event;
-    const isHttpOrWs =
-      isObjectEvent &&
-      (event.httpMethod ||
-        (event.version === '2.0' &&
-          (event.requestContext?.http?.method || event.requestContext?.routeKey)));
-    if (!isObjectEvent || isHttpOrWs) {
+    if (isHttpOrWebSocketEvent(event)) {
       return {
         statusCode: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -48,4 +44,3 @@ export async function handler(event, context) {
     throw err;
   }
 }
-

@@ -4,8 +4,8 @@ import collectInvocation from '../collectInvocation.js';
 /**
  * Handle API Gateway HTTP API authorizers (v2).
  *
- * Dispatch criteria: triggered when `event.version === '2.0'` and
- * `event.type === 'REQUEST'` are present.
+ * Dispatch criteria: triggered when `event.version === '2.0'`,
+ * `event.type === 'REQUEST'` and `event.routeArn` are present.
  *
  * Available event fields:
  *  - `type` should be `'REQUEST'`.
@@ -19,8 +19,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-lambda-authorizer.html
  */
 export default async function handleAuthorizerV2(event, context) {
-  const invocation = collectInvocation(event, context, 'authorizerV2');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'authorizerV2'));
   logDebug('handleAuthorizerV2', { routeArn: event.routeArn, requestId: context.awsRequestId });
   return { isAuthorized: false, context: {} };
 }

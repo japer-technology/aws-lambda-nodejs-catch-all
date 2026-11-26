@@ -1,68 +1,44 @@
 /**
- * Unit tests for the `collectInvocation` helper, verifying that context
- * functions are executed and errors handled gracefully.
+ * Unit tests for the `collectInvocation` helper.
  */
+import { jest } from '@jest/globals';
 import collectInvocation from '../collectInvocation.js';
 
 describe('collectInvocation', () => {
-  test('captures values from function properties', () => {
+  test('copies data properties and remaining time', () => {
     const event = { foo: 'bar' };
     const context = {
       awsRequestId: 'req-1',
+      functionName: 'fn',
       getRemainingTimeInMillis() { return 1000; },
-      custom: () => 'value'
     };
 
-    const result = collectInvocation(event, context, 'test');
-
-    expect(result).toEqual({
+    expect(collectInvocation(event, context, 'test')).toEqual({
       event,
-      context: {
-        awsRequestId: 'req-1',
-        getRemainingTimeInMillis: 1000,
-        custom: 'value'
-      },
-      handlerType: 'test'
+      context: { awsRequestId: 'req-1', functionName: 'fn', remainingTimeInMillis: 1000 },
+      handlerType: 'test',
     });
   });
 
-  test('handles context functions that throw', () => {
-    const event = {};
+  test('never calls runtime completion callbacks on the context', () => {
     const context = {
-      ok: () => 'good',
-      fail() { throw new Error('boom'); }
+      awsRequestId: 'req-1',
+      succeed: jest.fn(),
+      fail: jest.fn(),
+      done: jest.fn(),
+      getRemainingTimeInMillis: () => 1000,
     };
 
-    const result = collectInvocation(event, context, 'test');
+    const result = collectInvocation({}, context, 'test');
 
-    expect(result).toEqual({
-      event,
-      context: { ok: 'good', fail: 'boom' },
-      handlerType: 'test'
-    });
+    expect(context.succeed).not.toHaveBeenCalled();
+    expect(context.fail).not.toHaveBeenCalled();
+    expect(context.done).not.toHaveBeenCalled();
+    expect(result.context).toEqual({ awsRequestId: 'req-1', remainingTimeInMillis: 1000 });
   });
 
-  test('captures prototype methods', () => {
-    const event = {};
-    class ProtoCtx {
-      protoMethod() { return 'proto'; }
-      protoFail() { throw new Error('oops'); }
-    }
-    const context = new ProtoCtx();
-    context.awsRequestId = 'req-2';
-    context.own = () => 'own';
-
-    const result = collectInvocation(event, context, 'test');
-
-    expect(result).toEqual({
-      event,
-      context: {
-        awsRequestId: 'req-2',
-        own: 'own',
-        protoMethod: 'proto',
-        protoFail: 'oops'
-      },
-      handlerType: 'test'
-    });
+  test('captures getRemainingTimeInMillis errors', () => {
+    const context = { getRemainingTimeInMillis() { throw new Error('boom'); } };
+    expect(collectInvocation({}, context, 'test').context).toEqual({ remainingTimeInMillis: 'boom' });
   });
 });

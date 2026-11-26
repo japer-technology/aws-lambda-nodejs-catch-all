@@ -14,8 +14,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
  */
 export default async function handleS3(event, context) {
-  const invocation = collectInvocation(event, context, 's3');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 's3'));
   logDebug('handleS3', { records: event.Records?.length, requestId: context.awsRequestId });
   event.Records?.forEach(r => logDebug('S3', { bucket: r.s3.bucket.name, key: r.s3.object.key }));
   return { processed: event.Records?.length || 0 };
