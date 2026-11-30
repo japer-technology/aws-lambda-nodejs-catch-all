@@ -1,0 +1,33 @@
+{
+  "CodePipeline.job": {
+    "id": "11111111-abcd-1111-abcd-111111abcdef",
+    "accountId": "123456789012",
+    "data": {
+      "actionConfiguration": {
+        "configuration": {
+          "FunctionName": "universal-handler",
+          "UserParameters": "some-input"
+        }
+      },
+      "inputArtifacts": [
+        {
+          "location": {
+            "s3Location": {
+              "bucketName": "codepipeline-us-east-1-example",
+              "objectKey": "pipeline/MyApp/artifact.zip"
+            },
+            "type": "S3"
+          },
+          "revision": null,
+          "name": "ArtifactName"
+        }
+      ],
+      "outputArtifacts": [],
+      "artifactCredentials": {
+        "secretAccessKey": "REDACTED",
+        "sessionToken": "REDACTED",
+        "accessKeyId": "REDACTED"
+      }
+    }
+  }
+}

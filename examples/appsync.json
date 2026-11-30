@@ -1,5 +1,25 @@
 {
-  "arguments": {},
-  "identity": {},
-  "info": { "fieldName": "test" }
+  "arguments": {
+    "id": "1"
+  },
+  "identity": null,
+  "source": null,
+  "request": {
+    "headers": {
+      "x-api-key": "redacted"
+    },
+    "domainName": null
+  },
+  "prev": null,
+  "info": {
+    "selectionSetList": [
+      "id",
+      "title"
+    ],
+    "selectionSetGraphQL": "{ id title }",
+    "parentTypeName": "Query",
+    "fieldName": "getPost",
+    "variables": {}
+  },
+  "stash": {}
 }

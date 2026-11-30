@@ -18,7 +18,7 @@ describe('handler dispatch', () => {
   });
 
   test('handles Lex event', async () => {
-    const event = { bot: { name: 'TestBot' }, userId: 'u1', inputTranscript: 'hi' };
+    const event = { bot: { name: 'TestBot' }, userId: 'u1', inputTranscript: 'hi', invocationSource: 'FulfillmentCodeHook' };
     const context = { awsRequestId: '1' };
     const result = await handler(event, context);
     expect(result).toEqual({
@@ -31,11 +31,42 @@ describe('handler dispatch', () => {
     });
   });
 
-  test('handles AppSync event', async () => {
-    const event = { arguments: {}, identity: {}, info: { fieldName: 'test' } };
+  test('handles Lex V2 event with the V2 response format', async () => {
+    const event = {
+      bot: { name: 'TestBot' },
+      sessionId: 's1',
+      inputTranscript: 'hi',
+      invocationSource: 'FulfillmentCodeHook',
+      sessionState: { intent: { name: 'Greet', state: 'InProgress' } },
+    };
+    const result = await handler(event, { awsRequestId: '1' });
+    expect(result).toEqual({
+      sessionState: {
+        sessionAttributes: {},
+        dialogAction: { type: 'Close' },
+        intent: { name: 'Greet', state: 'Fulfilled' },
+      },
+      messages: [{ contentType: 'PlainText', content: 'Hello from Lex!' }],
+    });
+  });
+
+  test('handles AppSync event with API-key auth (null identity)', async () => {
+    const event = { arguments: {}, identity: null, source: null, info: { fieldName: 'test', parentTypeName: 'Query' } };
     const context = { awsRequestId: '1' };
     const result = await handler(event, context);
     expect(result).toBeNull();
+  });
+
+  test('handles AppSync batch invoke with one result per item', async () => {
+    const item = { arguments: {}, identity: null, info: { fieldName: 'test', parentTypeName: 'Post' } };
+    const result = await handler([item, item], { awsRequestId: '1' });
+    expect(result).toEqual([null, null]);
+  });
+
+  test('handles REST API REQUEST authorizer as an authorizer, not an HTTP request', async () => {
+    const event = { type: 'REQUEST', methodArn: 'arn:m', httpMethod: 'GET', resource: '/', headers: {} };
+    const result = await handler(event, { awsRequestId: '1' });
+    expect(result.policyDocument.Statement[0]).toMatchObject({ Effect: 'Deny', Resource: 'arn:m' });
   });
 
   test('handles IoT Rule event', async () => {
@@ -67,7 +98,7 @@ describe('handler dispatch', () => {
   });
 
   test('handles WebSocket event', async () => {
-    const event = { version: '2.0', requestContext: { routeKey: '$default', connectionId: '1' } };
+    const event = { requestContext: { routeKey: '$default', connectionId: '1', eventType: 'MESSAGE' } };
     const context = { awsRequestId: '1' };
     const result = await handler(event, context);
     expect(result).toEqual({ statusCode: 200, body: 'WebSocket message received' });
@@ -234,8 +265,17 @@ describe('handler dispatch', () => {
 
   test('handles Amazon MQ events', async () => {
     const event = {
-      eventSource: 'aws:amazonmq',
-      messagesByQueue: { 'queue::/': [{ data: 'SGVsbG8=' }] },
+      eventSource: 'aws:mq',
+      messages: [{ messageID: 'ID:1', data: 'SGVsbG8=' }, { messageID: 'ID:2', data: 'SGVsbG8=' }],
+    };
+    const result = await handler(event, { awsRequestId: '1' });
+    expect(result).toEqual({ processed: 2 });
+  });
+
+  test('handles Amazon MQ RabbitMQ events', async () => {
+    const event = {
+      eventSource: 'aws:rmq',
+      rmqMessagesByQueue: { 'queue::/': [{ data: 'SGVsbG8=' }] },
     };
     const result = await handler(event, { awsRequestId: '1' });
     expect(result).toEqual({ processed: 1 });
@@ -320,7 +360,7 @@ describe('handler dispatch', () => {
         ]),
       }));
       const { handler } = await import('../index.mjs');
-      const event = { version: '2.0', requestContext: { routeKey: '$default', connectionId: '1' } };
+      const event = { requestContext: { routeKey: '$default', connectionId: '1', eventType: 'MESSAGE' } };
       const context = { awsRequestId: '1' };
       const result = await handler(event, context);
       expect(result).toEqual({

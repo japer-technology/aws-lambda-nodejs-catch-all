@@ -7,8 +7,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/lambda/latest/dg/with-kafka.html
  */
 export default async function handleKafka(event, context) {
-  const invocation = collectInvocation(event, context, 'kafka');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'kafka'));
   const processed = Object.values(event.records ?? {}).reduce(
     (count, records) => count + (Array.isArray(records) ? records.length : 0),
     0,

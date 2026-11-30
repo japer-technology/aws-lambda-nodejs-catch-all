@@ -1,0 +1,35 @@
+{
+  "type": "REQUEST",
+  "methodArn": "arn:aws:execute-api:us-east-1:123456789012:abcdef123/production/$connect",
+  "headers": {
+    "Host": "abcdef123.execute-api.us-east-1.amazonaws.com",
+    "Sec-WebSocket-Version": "13"
+  },
+  "multiValueHeaders": {},
+  "queryStringParameters": {
+    "token": "abc"
+  },
+  "multiValueQueryStringParameters": {
+    "token": [
+      "abc"
+    ]
+  },
+  "stageVariables": {},
+  "requestContext": {
+    "routeKey": "$connect",
+    "eventType": "CONNECT",
+    "extendedRequestId": "example",
+    "requestTime": "01/Jan/2024:00:00:00 +0000",
+    "messageDirection": "IN",
+    "stage": "production",
+    "connectedAt": 1700000000000,
+    "requestTimeEpoch": 1700000000000,
+    "identity": {
+      "sourceIp": "203.0.113.1"
+    },
+    "requestId": "example",
+    "domainName": "abcdef123.execute-api.us-east-1.amazonaws.com",
+    "connectionId": "GXLKAfX1FiACHvA=",
+    "apiId": "abcdef123"
+  }
+}

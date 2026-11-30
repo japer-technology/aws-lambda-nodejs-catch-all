@@ -4,8 +4,9 @@ import collectInvocation from '../collectInvocation.js';
 /**
  * Handle API Gateway WebSocket events.
  *
- * Dispatch criteria: chosen when `event.version === '2.0'`,
- * `event.requestContext.routeKey` and `event.requestContext.connectionId` exist.
+ * Dispatch criteria: chosen when `event.requestContext.routeKey` and
+ * `event.requestContext.connectionId` exist. WebSocket events carry no
+ * `version` field.
  *
  * Available event fields:
  *  - `requestContext.routeKey`: route matched for the message.
@@ -17,8 +18,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api-integration-lambda.html
  */
 export default async function handleWebSocket(event, context) {
-  const invocation = collectInvocation(event, context, 'webSocket');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'webSocket'));
   logDebug('handleWebSocket', { routeKey: event.requestContext?.routeKey, requestId: context.awsRequestId });
   logDebug('WebSocket route', event.requestContext.routeKey);
   return { statusCode: 200, body: 'WebSocket message received' };

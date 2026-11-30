@@ -1,0 +1,37 @@
+{
+  "messageVersion": "1.0",
+  "invocationSource": "FulfillmentCodeHook",
+  "inputMode": "Text",
+  "responseContentType": "text/plain; charset=utf-8",
+  "sessionId": "123456789012345",
+  "inputTranscript": "I would like roses",
+  "bot": {
+    "id": "BOTID12345",
+    "name": "OrderFlowers",
+    "aliasId": "TSTALIASID",
+    "aliasName": "TestBotAlias",
+    "localeId": "en_US",
+    "version": "DRAFT"
+  },
+  "interpretations": [
+    {
+      "intent": {
+        "name": "OrderFlowers",
+        "slots": {},
+        "state": "ReadyForFulfillment",
+        "confirmationState": "None"
+      },
+      "nluConfidence": 0.95
+    }
+  ],
+  "sessionState": {
+    "sessionAttributes": {},
+    "intent": {
+      "name": "OrderFlowers",
+      "slots": {},
+      "state": "ReadyForFulfillment",
+      "confirmationState": "None"
+    },
+    "originatingRequestId": "example"
+  }
+}

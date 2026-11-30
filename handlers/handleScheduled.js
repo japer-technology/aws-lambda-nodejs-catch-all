@@ -14,8 +14,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://docs.aws.amazon.com/lambda/latest/dg/services-cloudwatchevents.html
  */
 export default async function handleScheduled(event, context) {
-  const invocation = collectInvocation(event, context, 'scheduled');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'scheduled'));
   logDebug('handleScheduled', { time: event.time, requestId: context.awsRequestId });
   logDebug('Scheduled event at', event.time);
   return { processed: true };

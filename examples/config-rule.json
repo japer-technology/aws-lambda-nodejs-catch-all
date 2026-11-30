@@ -1,5 +1,12 @@
 {
-  "invokingEvent": "{}",
-  "ruleParameters": "{}",
-  "resultToken": "t"
+  "version": "1.0",
+  "invokingEvent": "{\"configurationItem\":{\"resourceType\":\"AWS::EC2::Instance\",\"resourceId\":\"i-00000000\"},\"messageType\":\"ConfigurationItemChangeNotification\"}",
+  "resultToken": "myResultToken",
+  "eventLeftScope": false,
+  "executionRoleArn": "arn:aws:iam::123456789012:role/config-role",
+  "configRuleArn": "arn:aws:config:us-east-1:123456789012:config-rule/config-rule-0123456",
+  "configRuleName": "example-rule",
+  "configRuleId": "config-rule-0123456",
+  "accountId": "123456789012",
+  "evaluationMode": "DETECTIVE"
 }

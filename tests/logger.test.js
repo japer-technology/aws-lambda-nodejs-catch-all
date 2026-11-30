@@ -29,4 +29,14 @@ describe('logDebug', () => {
     expect(messages).toHaveLength(1);
     expect(messages[0]).toContain('label');
   });
+
+  test('evaluates function payloads only when DEBUG is set', () => {
+    logDebug('lazy', () => ({ a: 1 }));
+    expect(messages).toEqual(['lazy {"a":1}']);
+
+    delete process.env.DEBUG;
+    let called = false;
+    logDebug('lazy', () => { called = true; });
+    expect(called).toBe(false);
+  });
 });

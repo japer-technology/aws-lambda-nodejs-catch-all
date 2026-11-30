@@ -5,7 +5,8 @@ import collectInvocation from '../collectInvocation.js';
  * Handle Alexa Skills Kit requests.
  *
  * Dispatch criteria: this handler is used when the event contains
- * `request`, `session` and `context.System` objects.
+ * `request.type` and `context.System`. `session` is not required because
+ * Alexa omits it for some request types (e.g. AudioPlayer events).
  *
  * Available event fields:
  *  - `session.sessionId`: unique session identifier.
@@ -17,8 +18,7 @@ import collectInvocation from '../collectInvocation.js';
  * See https://developer.amazon.com/en-US/docs/alexa/custom-skills/request-and-response-json-reference.html
  */
 export default async function handleAlexa(event, context) {
-  const invocation = collectInvocation(event, context, 'alexa');
-  logDebug('invocation', invocation);
+  logDebug('invocation', () => collectInvocation(event, context, 'alexa'));
   logDebug('handleAlexa', { sessionId: event.session?.sessionId, requestType: event.request?.type, awsRequestId: context.awsRequestId });
   return {
     version: '1.0',

@@ -1,7 +1,18 @@
 {
-  "version": "2.0",
   "requestContext": {
     "routeKey": "$default",
-    "connectionId": "1"
-  }
+    "messageId": "GXLKJfX4FiACG1w=",
+    "eventType": "MESSAGE",
+    "extendedRequestId": "GXLKJHsvFiAFTaw=",
+    "requestTimeEpoch": 1700000000000,
+    "messageDirection": "IN",
+    "stage": "production",
+    "connectedAt": 1700000000000,
+    "requestId": "GXLKJHsvFiAFTaw=",
+    "domainName": "abcdef123.execute-api.us-east-1.amazonaws.com",
+    "connectionId": "GXLKAfX1FiACHvA=",
+    "apiId": "abcdef123"
+  },
+  "body": "{\"action\":\"ping\"}",
+  "isBase64Encoded": false
 }

@@ -1,5 +1,29 @@
 {
-  "request": { "type": "IntentRequest" },
-  "session": { "sessionId": "abc" },
-  "context": { "System": {} }
+  "version": "1.0",
+  "context": {
+    "System": {
+      "application": {
+        "applicationId": "amzn1.ask.skill.example"
+      },
+      "device": {
+        "deviceId": "amzn1.ask.device.example",
+        "supportedInterfaces": {
+          "AudioPlayer": {}
+        }
+      }
+    },
+    "AudioPlayer": {
+      "token": "track-1",
+      "offsetInMilliseconds": 0,
+      "playerActivity": "PLAYING"
+    }
+  },
+  "request": {
+    "type": "AudioPlayer.PlaybackStarted",
+    "requestId": "amzn1.echo-api.request.example",
+    "timestamp": "2024-01-01T00:00:00Z",
+    "locale": "en-US",
+    "token": "track-1",
+    "offsetInMilliseconds": 0
+  }
 }
